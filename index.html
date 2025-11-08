@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Civ 6 Trade Calculator</title>
+    <style>
+        :root {
+            --bg-dark: #131313;
+            --text-light: #E0E0E0;
+            --text-white: #FFFFFF;
+            --primary-accent: #8d71fe;
+            --secondary-accent: #fffb7a;
+            --input-bg: #1e1e1e;
+            --input-border: #2a2a2a;
+            --card-bg: #1a1a1a;
+            --shadow: rgba(141, 113, 254, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+        }
+
+        main {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 1rem 0;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            animation: fadeInDown 0.6s ease-out;
+        }
+
+        h1 {
+            font-size: clamp(1.75rem, 5vw, 2.5rem);
+            color: var(--text-white);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: var(--primary-accent);
+            font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+            font-weight: 500;
+        }
+
+        .calculator-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .calculator-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid var(--input-border);
+        }
+
+        .calculator-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px var(--shadow);
+        }
+
+        .card-title {
+            font-size: clamp(1.25rem, 3vw, 1.5rem);
+            color: var(--text-white);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-icon {
+            width: 28px;
+            height: 28px;
+            background: var(--primary-accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            background: var(--input-bg);
+            border: 2px solid var(--input-border);
+            border-radius: 12px;
+            color: var(--text-white);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            min-height: 56px;
+            -webkit-appearance: none;
+            -moz-appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 0 4px rgba(141, 113, 254, 0.15);
+        }
+
+        .result-group {
+            background: var(--input-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 2px solid var(--primary-accent);
+            animation: pulse 0.3s ease;
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-value {
+            font-size: clamp(1.75rem, 4vw, 2.25rem);
+            color: var(--secondary-accent);
+            font-weight: 700;
+            word-break: break-all;
+        }
+
+        .info-section {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border-left: 4px solid var(--primary-accent);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .info-section h3 {
+            color: var(--primary-accent);
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        .info-section p {
+            font-size: 0.95rem;
+            color: var(--text-light);
+            line-height: 1.8;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Tablet and Desktop */
+        @media (min-width: 768px) {
+            body {
+                padding: 2rem;
+            }
+
+            .calculator-container {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 2rem;
+            }
+
+            .calculator-card {
+                padding: 2.5rem;
+            }
+
+            .info-section {
+                padding: 2rem;
+            }
+        }
+
+        /* Large Desktop */
+        @media (min-width: 1024px) {
+            main {
+                padding: 2rem 0;
+            }
+        }
+
+        /* Small Mobile Optimization */
+        @media (max-width: 360px) {
+            .calculator-card {
+                padding: 1.5rem;
+            }
+
+            .result-group {
+                padding: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <header>
+            <h1>Civ 6 Trade Calculator</h1>
+            <p class="subtitle">Convert between Gold and Gold Per Turn</p>
+        </header>
+
+        <section class="calculator-container">
+            <!-- Gold to Gold Per Turn Calculator -->
+            <article class="calculator-card">
+                <h2 class="card-title">
+                    <span class="card-icon">💰</span>
+                    Calculate Gold Per Turn
+                </h2>
+                <div class="input-group">
+                    <label for="goldInput">Gold Amount</label>
+                    <input 
+                        type="number" 
+                        id="goldInput" 
+                        placeholder="0" 
+                        min="0" 
+                        step="any"
+                        autocomplete="off"
+                    >
+                </div>
+                <div class="result-group">
+                    <div class="result-label">Gold Per Turn</div>
+                    <div class="result-value" id="gptResult">0.00</div>
+                </div>
+            </article>
+
+            <!-- Gold Per Turn to Gold Calculator -->
+            <article class="calculator-card">
+                <h2 class="card-title">
+                    <span class="card-icon">📈</span>
+                    Calculate Gold Amount
+                </h2>
+                <div class="input-group">
+                    <label for="gptInput">Gold Per Turn</label>
+                    <input 
+                        type="number" 
+                        id="gptInput" 
+                        placeholder="0" 
+                        min="0" 
+                        step="any"
+                        autocomplete="off"
+                    >
+                </div>
+                <div class="result-group">
+                    <div class="result-label">Gold Amount</div>
+                    <div class="result-value" id="goldResult">0.00</div>
+                </div>
+            </article>
+        </section>
+
+        <section class="info-section">
+            <h3>How It Works</h3>
+            <p>
+                In Civilization 6, the conversion rate between Gold and Gold Per Turn is 16.4:1. 
+                This means 16.4 gold is equivalent to 1 gold per turn over a 30-turn duration. 
+                Use this calculator to quickly determine fair trade values when negotiating with other civilizations.
+            </p>
+        </section>
+
+        <footer>
+            <p>Civilization 6 Trade Calculator | Made for strategists and diplomats</p>
+        </footer>
+    </main>
+
+    <script>
+        // Get input and result elements
+        const goldInput = document.getElementById('goldInput');
+        const gptInput = document.getElementById('gptInput');
+        const gptResult = document.getElementById('gptResult');
+        const goldResult = document.getElementById('goldResult');
+
+        const CONVERSION_RATE = 16.4;
+
+        // Function to format numbers with 2 decimal places
+        function formatNumber(num) {
+            return num.toFixed(2);
+        }
+
+        // Calculate Gold Per Turn from Gold
+        function calculateGPT(gold) {
+            const value = parseFloat(gold);
+            if (isNaN(value) || value < 0) {
+                return '0.00';
+            }
+            return formatNumber(value / CONVERSION_RATE);
+        }
+
+        // Calculate Gold from Gold Per Turn
+        function calculateGold(gpt) {
+            const value = parseFloat(gpt);
+            if (isNaN(value) || value < 0) {
+                return '0.00';
+            }
+            return formatNumber(value * CONVERSION_RATE);
+        }
+
+        // Event listener for Gold input
+        goldInput.addEventListener('input', (e) => {
+            gptResult.textContent = calculateGPT(e.target.value);
+        });
+
+        // Event listener for GPT input
+        gptInput.addEventListener('input', (e) => {
+            goldResult.textContent = calculateGold(e.target.value);
+        });
+
+        // Initialize with 0 values
+        gptResult.textContent = '0.00';
+        goldResult.textContent = '0.00';
+    </script>
+</body>
+</html>
